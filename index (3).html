@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kelola Keuangan Usaha Keluarga - By Djiwa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel (Vintage Balinese Royal) & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF & AutoTable for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        bali: {
+                            gold: '#D4AF37',
+                            goldLight: '#F3E5AB',
+                            goldDark: '#996515',
+                            wood: '#3E2723',
+                            woodLight: '#5D4037',
+                            woodDark: '#26140E',
+                            lontar: '#F7F1E1',
+                            lontarDark: '#E6D8B8',
+                            terracotta: '#8B3A2B',
+                            emerald: '#2E5A44',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Background & Subtle Balinese Poleng/Carving Texture */
+        body {
+            background-color: #EFE5CE;
+            background-image: 
+                radial-gradient(rgba(153, 101, 21, 0.08) 1px, transparent 1px),
+                linear-gradient(135deg, rgba(247, 241, 225, 0.9) 0%, rgba(230, 216, 184, 0.95) 100%);
+            background-size: 24px 24px, 100% 100%;
+            color: #26140E;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 3D Vintage Card Styling */
+        .card-3d {
+            background: linear-gradient(145deg, #FDF9EE, #EFE5CE);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 
+                0 10px 25px -5px rgba(38, 20, 14, 0.18),
+                0 4px 10px -2px rgba(38, 20, 14, 0.12),
+                inset 0 2px 2px rgba(255, 255, 255, 0.8),
+                inset 0 -3px 6px rgba(153, 101, 21, 0.12);
+            border-radius: 1.25rem;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card-3d:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 14px 30px -5px rgba(38, 20, 14, 0.22),
+                0 6px 14px -2px rgba(38, 20, 14, 0.15),
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 6px rgba(153, 101, 21, 0.15);
+        }
+
+        /* 3D Dark Wood / Gold Hero Card */
+        .card-3d-dark {
+            background: linear-gradient(145deg, #4E342E, #2C1810);
+            border: 2px solid #D4AF37;
+            box-shadow: 
+                0 14px 30px rgba(38, 20, 14, 0.35),
+                inset 0 2px 4px rgba(243, 229, 171, 0.3),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.4);
+            border-radius: 1.25rem;
+            color: #F7F1E1;
+        }
+
+        /* 3D Tactile Buttons */
+        .btn-3d-gold {
+            background: linear-gradient(180deg, #E5C158 0%, #C59B27 100%);
+            color: #26140E;
+            border: 1px solid #F3E5AB;
+            box-shadow: 0 5px 0 #8C6A10, 0 8px 15px rgba(38, 20, 14, 0.25);
+            transition: all 0.15s ease;
+        }
+        .btn-3d-gold:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #8C6A10, 0 2px 5px rgba(38, 20, 14, 0.25);
+        }
+
+        .btn-3d-wood {
+            background: linear-gradient(180deg, #5D4037 0%, #3E2723 100%);
+            color: #F3E5AB;
+            border: 1px solid #8D6E63;
+            box-shadow: 0 5px 0 #21120E, 0 8px 15px rgba(38, 20, 14, 0.25);
+            transition: all 0.15s ease;
+        }
+        .btn-3d-wood:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #21120E, 0 2px 5px rgba(38, 20, 14, 0.25);
+        }
+
+        .btn-3d-emerald {
+            background: linear-gradient(180deg, #3B7357 0%, #244736 100%);
+            color: #F7F1E1;
+            border: 1px solid #599E7B;
+            box-shadow: 0 5px 0 #162E22, 0 8px 15px rgba(22, 46, 34, 0.3);
+            transition: all 0.15s ease;
+        }
+        .btn-3d-emerald:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #162E22;
+        }
+
+        .btn-3d-red {
+            background: linear-gradient(180deg, #A94B3A 0%, #782E21 100%);
+            color: #F7F1E1;
+            border: 1px solid #C96A59;
+            box-shadow: 0 5px 0 #4D1B12, 0 8px 15px rgba(77, 27, 18, 0.3);
+            transition: all 0.15s ease;
+        }
+        .btn-3d-red:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #4D1B12;
+        }
+
+        /* Vintage Recessed Inputs */
+        .input-vintage {
+            background: #FAF5E8;
+            border: 1.5px solid #C4B08B;
+            box-shadow: inset 0 2px 5px rgba(62, 39, 35, 0.12);
+            color: #26140E;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+        }
+        .input-vintage:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: inset 0 2px 5px rgba(62, 39, 35, 0.08), 0 0 0 3px rgba(212, 175, 55, 0.25);
+        }
+
+        /* Balinese Border Divider */
+        .bali-divider {
+            height: 6px;
+            background: repeating-linear-gradient(
+                90deg,
+                #D4AF37 0px,
+                #D4AF37 12px,
+                #3E2723 12px,
+                #3E2723 24px,
+                #8B3A2B 24px,
+                #8B3A2B 36px
+            );
+            border-radius: 3px;
+            opacity: 0.85;
+        }
+
+        /* Active Nav Tab */
+        .nav-tab.active {
+            background: linear-gradient(180deg, #E5C158 0%, #C59B27 100%);
+            color: #26140E;
+            border: 1px solid #F3E5AB;
+            box-shadow: 0 4px 0 #8C6A10;
+            font-weight: 700;
+        }
+
+        /* Toast Animation */
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-anim {
+            animation: slideInRight 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Hide Scrollbar on Nav */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="DJIWA">
+<meta name="theme-color" content="#26140E">
+<style>
+@media (max-width:640px){
+ input,select,textarea{font-size:16px!important}
+ header{position:static!important;padding-top:env(safe-area-inset-top)}
+ header button{min-height:44px}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0!important;background:#26140E;padding:6px 8px env(safe-area-inset-bottom)!important}
+ nav .nav-tab{min-height:44px;font-size:12px}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ table{min-width:520px}
+ div:has(>table){overflow-x:auto}
+}
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Header with Balinese Ornament -->
+    <header class="card-3d-dark rounded-none border-x-0 border-t-0 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Inline SVG Balinese Barong/Lotus Emblem -->
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-bali-goldLight via-bali-gold to-bali-goldDark p-0.5 shadow-lg flex-shrink-0">
+                    <div class="w-full h-full bg-bali-woodDark rounded-[10px] flex items-center justify-center">
+                        <svg viewBox="0 0 64 64" class="w-8 h-8 text-bali-gold fill-current">
+                            <path d="M32 6C28 16 18 22 10 24c8 4 12 10 12 18 6-4 10-8 10-14 0 6 4 10 10 14 0-8 4-14 12-18-8-2-18-8-22-18z"/>
+                            <path d="M14 48h36v4H14zm4 6h28v4H18z" opacity="0.9"/>
+                            <circle cx="32" cy="18" r="3" fill="#F3E5AB"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider text-bali-goldLight leading-tight">
+                        Kelola Keuangan Usaha Keluarga
+                    </h1>
+                    <p class="text-xs text-bali-gold font-medium tracking-widest uppercase">
+                        <i class="fa-solid fa-crown mr-1"></i> By Djiwa
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quick Export & Owner WA Actions in Header -->
+            <div class="flex items-center gap-2">
+                <button onclick="openAdminModal()" id="btn-admin-status" class="btn-3d-wood px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5" title="Login Admin">
+                    <i class="fa-solid fa-user-shield text-bali-gold"></i>
+                    <span id="label-admin-btn">Admin</span>
+                </button>
+                <button onclick="if(requireAdmin()) openSettingsModal()" class="btn-3d-wood px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5" title="Pengaturan Owner">
+                    <i class="fa-solid fa-gear text-bali-gold"></i>
+                    <span class="hidden md:inline">Owner</span>
+                </button>
+                <button onclick="exportExcel()" class="btn-3d-emerald px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Excel</span>
+                </button>
+                <button onclick="exportPDF()" class="btn-3d-gold px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>PDF</span>
+                </button>
+            </div>
+        </div>
+        <div class="bali-divider"></div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto w-full px-4 mt-4">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+            <button onclick="switchTab('beranda')" id="tab-beranda" class="nav-tab active flex-shrink-0 px-4 py-2.5 rounded-xl bg-bali-wood text-bali-lontar border border-bali-gold/40 text-sm font-semibold flex items-center gap-2 transition">
+                <i class="fa-solid fa-house"></i> Beranda
+            </button>
+            <button onclick="switchTab('penyewa')" id="tab-penyewa" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl bg-bali-wood text-bali-lontar border border-bali-gold/40 text-sm font-semibold flex items-center gap-2 transition">
+                <i class="fa-solid fa-users"></i> Data Penyewa
+            </button>
+            <button onclick="switchTab('pembayaran')" id="tab-pembayaran" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl bg-bali-wood text-bali-lontar border border-bali-gold/40 text-sm font-semibold flex items-center gap-2 transition">
+                <i class="fa-solid fa-hand-holding-dollar"></i> Pembayaran Garase & Ruko
+            </button>
+            <button onclick="switchTab('aruskas')" id="tab-aruskas" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl bg-bali-wood text-bali-lontar border border-bali-gold/40 text-sm font-semibold flex items-center gap-2 transition">
+                <i class="fa-solid fa-money-bill-transfer"></i> Arus Kas
+            </button>
+            <button onclick="switchTab('laporan')" id="tab-laporan" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl bg-bali-wood text-bali-lontar border border-bali-gold/40 text-sm font-semibold flex items-center gap-2 transition">
+                <i class="fa-brands fa-whatsapp"></i> Lapor Owner
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-5 space-y-6">
+
+        <!-- ==================== TAB 1: BERANDA ==================== -->
+        <section id="section-beranda" class="space-y-6">
+            <!-- Saldo Hero Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Total Saldo -->
+                <div class="card-3d-dark p-6 relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 opacity-10">
+                        <i class="fa-solid fa-coins text-9xl text-bali-gold"></i>
+                    </div>
+                    <p class="text-bali-goldLight text-xs uppercase tracking-widest font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-wallet text-bali-gold"></i> Jumlah Saldo Saat Ini
+                    </p>
+                    <h2 id="dash-saldo" class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Rp 0</h2>
+                    <p class="text-xs text-bali-gold/90 mt-3">Total Pemasukan dikurangi Pengeluaran</p>
+                </div>
+
+                <!-- Total Pemasukan -->
+                <div class="card-3d p-6 border-l-4 border-l-bali-emerald">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-bali-woodLight text-xs uppercase tracking-wider font-bold">Total Pemasukan</p>
+                            <h3 id="dash-pemasukan" class="font-display text-2xl sm:text-3xl font-bold text-bali-emerald mt-2">Rp 0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-bali-emerald/15 flex items-center justify-center text-bali-emerald text-lg">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                    </div>
+                    <p id="dash-count-masuk" class="text-xs text-bali-woodLight mt-3">0 transaksi tercatat</p>
+                </div>
+
+                <!-- Total Pengeluaran -->
+                <div class="card-3d p-6 border-l-4 border-l-bali-terracotta">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-bali-woodLight text-xs uppercase tracking-wider font-bold">Total Pengeluaran</p>
+                            <h3 id="dash-pengeluaran" class="font-display text-2xl sm:text-3xl font-bold text-bali-terracotta mt-2">Rp 0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-bali-terracotta/15 flex items-center justify-center text-bali-terracotta text-lg">
+                            <i class="fa-solid fa-arrow-trend-down"></i>
+                        </div>
+                    </div>
+                    <p id="dash-count-keluar" class="text-xs text-bali-woodLight mt-3">0 transaksi tercatat</p>
+                </div>
+            </div>
+
+            <!-- Notifikasi H-3 Jatuh Tempo (Garase & Ruko) -->
+            <div class="card-3d p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-bali-woodDark flex items-center gap-2">
+                            <i class="fa-solid fa-bell text-bali-terracotta animate-bounce"></i>
+                            Notifikasi Jatuh Tempo (H-3 & Terlewat)
+                        </h3>
+                        <p class="text-xs text-bali-woodLight">Klik tombol WhatsApp untuk langsung mengirim pengingat pembayaran kepada penyewa Garase / Ruko.</p>
+                    </div>
+                    <span id="badge-notif-count" class="self-start sm:self-auto px-3 py-1 rounded-full bg-bali-terracotta text-white text-xs font-bold shadow">
+                        0 Pengingat
+                    </span>
+                </div>
+
+                <div id="list-notifikasi" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Quick Summary Penyewa -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="card-3d p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase text-bali-woodLight tracking-wider">Penyewa Garase</p>
+                        <h4 id="dash-total-garase" class="font-display text-2xl font-bold text-bali-woodDark mt-1">0 Unit</h4>
+                    </div>
+                    <button onclick="switchTab('penyewa')" class="btn-3d-gold px-4 py-2 rounded-xl text-xs font-bold">Lihat Data</button>
+                </div>
+                <div class="card-3d p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase text-bali-woodLight tracking-wider">Penyewa Ruko</p>
+                        <h4 id="dash-total-ruko" class="font-display text-2xl font-bold text-bali-woodDark mt-1">0 Unit</h4>
+                    </div>
+                    <button onclick="switchTab('penyewa')" class="btn-3d-gold px-4 py-2 rounded-xl text-xs font-bold">Lihat Data</button>
+                </div>
+            </div>
+
+            <!-- Info Garase / Ruko yang Masih Kosong -->
+            <div class="card-3d p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-bali-woodDark flex items-center gap-2">
+                            <i class="fa-solid fa-door-open text-bali-goldDark"></i>
+                            Info Garase / Ruko yang Masih Kosong
+                        </h3>
+                        <p class="text-xs text-bali-woodLight">Daftar nomor unit yang belum terisi penyewa saat ini.</p>
+                    </div>
+                    <button onclick="openUnitModal()" class="btn-3d-wood self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen text-bali-gold"></i> Atur Daftar Unit
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-bali-lontar/70 border border-bali-gold/40">
+                        <p class="text-xs font-bold text-bali-woodDark mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-warehouse text-bali-goldDark"></i> Garase Kosong
+                        </p>
+                        <div id="list-garase-kosong" class="flex flex-wrap gap-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-bali-lontar/70 border border-bali-gold/40">
+                        <p class="text-xs font-bold text-bali-woodDark mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-store text-bali-terracotta"></i> Ruko Kosong
+                        </p>
+                        <div id="list-ruko-kosong" class="flex flex-wrap gap-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: DATA PENYEWA ==================== -->
+        <section id="section-penyewa" class="hidden space-y-6">
+            <div class="card-3d p-6">
+                <h2 class="font-display text-xl font-bold text-bali-woodDark mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-bali-goldDark"></i> Tambah Data Penyewa (Garase / Ruko)
+                </h2>
+                <form id="formPenyewa" onsubmit="simpanPenyewa(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Kategori</label>
+                        <select id="p-kategori" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                            <option value="Garase">Garase</option>
+                            <option value="Ruko">Ruko</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Nomor Unit</label>
+                        <input type="text" id="p-nomor" placeholder="Cth: G-01 / R-02" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Nama Penyewa</label>
+                        <input type="text" id="p-nama" placeholder="Nama lengkap" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">No. Handphone (WA)</label>
+                        <input type="tel" id="p-hp" placeholder="081234567890" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                    </div>
+                    <button type="submit" class="btn-3d-gold w-full py-2.5 rounded-xl text-sm font-bold">
+                        <i class="fa-solid fa-save mr-1"></i> Simpan
+                    </button>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Tabel Garase -->
+                <div class="card-3d p-5 overflow-hidden">
+                    <h3 class="font-display text-lg font-bold text-bali-woodDark mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-warehouse text-bali-goldDark"></i> Data Penyewa Garase
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-bali-wood text-bali-goldLight text-xs uppercase">
+                                <tr>
+                                    <th class="px-3 py-2 rounded-tl-lg">No. Garase</th>
+                                    <th class="px-3 py-2">Nama Penyewa</th>
+                                    <th class="px-3 py-2">No. HP</th>
+                                    <th class="px-3 py-2 rounded-tr-lg text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-garase" class="divide-y divide-bali-lontarDark"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabel Ruko -->
+                <div class="card-3d p-5 overflow-hidden">
+                    <h3 class="font-display text-lg font-bold text-bali-woodDark mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-store text-bali-goldDark"></i> Data Penyewa Ruko
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-bali-wood text-bali-goldLight text-xs uppercase">
+                                <tr>
+                                    <th class="px-3 py-2 rounded-tl-lg">No. Ruko</th>
+                                    <th class="px-3 py-2">Nama Penyewa</th>
+                                    <th class="px-3 py-2">No. HP</th>
+                                    <th class="px-3 py-2 rounded-tr-lg text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-ruko" class="divide-y divide-bali-lontarDark"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: INPUT PEMBAYARAN GARASE & RUKO ==================== -->
+        <section id="section-pembayaran" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Form Input Pembayaran GARASE -->
+                <div class="card-3d p-6 border-t-4 border-t-bali-gold">
+                    <h2 class="font-display text-lg font-bold text-bali-woodDark mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-warehouse text-bali-goldDark"></i> Input Pembayaran Garase
+                    </h2>
+                    <form id="formBayarGarase" onsubmit="simpanPembayaran(event, 'Garase')" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-bali-wood mb-1">Pilih Penyewa Garase</label>
+                            <select id="bg-penyewa" class="input-vintage w-full px-3 py-2.5 text-sm" required></select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-bali-wood mb-1">Nominal Pembayaran (Rp)</label>
+                                <input type="number" id="bg-nominal" placeholder="500000" min="1" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-bali-wood mb-1">Tanggal Jatuh Tempo</label>
+                                <input type="date" id="bg-tempo" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-bali-wood mb-1">Keterangan / Bulan Sewa</label>
+                            <input type="text" id="bg-ket" placeholder="Cth: Sewa Garase Bulan Desember" class="input-vintage w-full px-3 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-bali-wood mb-1">Upload Foto Bukti Pembayaran (Opsional)</label>
+                            <input type="file" id="bg-foto" accept="image/*" class="input-vintage w-full px-3 py-2 text-xs">
+                        </div>
+                        <button type="submit" class="btn-3d-gold w-full py-2.5 rounded-xl text-sm font-bold">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Data Pembayaran Garase
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Form Input Pembayaran RUKO -->
+                <div class="card-3d p-6 border-t-4 border-t-bali-terracotta">
+                    <h2 class="font-display text-lg font-bold text-bali-woodDark mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-store text-bali-terracotta"></i> Input Pembayaran Ruko
+                    </h2>
+                    <form id="formBayarRuko" onsubmit="simpanPembayaran(event, 'Ruko')" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-bali-wood mb-1">Pilih Penyewa Ruko</label>
+                            <select id="br-penyewa" class="input-vintage w-full px-3 py-2.5 text-sm" required></select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-bali-wood mb-1">Nominal Pembayaran (Rp)</label>
+                                <input type="number" id="br-nominal" placeholder="2500000" min="1" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-bali-wood mb-1">Tanggal Jatuh Tempo</label>
+                                <input type="date" id="br-tempo" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-bali-wood mb-1">Keterangan / Bulan Sewa</label>
+                            <input type="text" id="br-ket" placeholder="Cth: Sewa Ruko Bulan Desember" class="input-vintage w-full px-3 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-bali-wood mb-1">Upload Foto Bukti Pembayaran (Opsional)</label>
+                            <input type="file" id="br-foto" accept="image/*" class="input-vintage w-full px-3 py-2 text-xs">
+                        </div>
+                        <button type="submit" class="btn-3d-wood w-full py-2.5 rounded-xl text-sm font-bold">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Data Pembayaran Ruko
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Daftar Pembayaran Pending & Sudah Masuk Arus Kas -->
+            <div class="card-3d p-6">
+                <div class="mb-4">
+                    <h3 class="font-display text-lg font-bold text-bali-woodDark flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-bali-goldDark"></i> Daftar Tagihan & Pembayaran Garase / Ruko
+                    </h3>
+                    <p class="text-xs text-bali-woodLight">Klik tombol <b>"Masukkan ke Arus Kas"</b> hanya setelah pembayaran diterima agar saldo sesuai dengan tanggal jatuh tempo masing-masing unit.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-bali-wood text-bali-goldLight text-xs uppercase">
+                            <tr>
+                                <th class="px-3 py-2.5 rounded-tl-lg">Jenis & Unit</th>
+                                <th class="px-3 py-2.5">Penyewa</th>
+                                <th class="px-3 py-2.5">Jatuh Tempo</th>
+                                <th class="px-3 py-2.5">Nominal</th>
+                                <th class="px-3 py-2.5">Bukti</th>
+                                <th class="px-3 py-2.5">Status Arus Kas</th>
+                                <th class="px-3 py-2.5 rounded-tr-lg text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-pembayaran" class="divide-y divide-bali-lontarDark"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: ARUS KAS ==================== -->
+        <section id="section-aruskas" class="hidden space-y-6">
+            <div class="card-3d p-6">
+                <h2 class="font-display text-xl font-bold text-bali-woodDark mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-money-bill-transfer text-bali-goldDark"></i> Input Arus Kas (Pemasukan / Pengeluaran)
+                </h2>
+                <form id="formArusKas" onsubmit="simpanArusKas(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Jenis Transaksi</label>
+                        <select id="ak-jenis" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                            <option value="Pemasukan">Pemasukan (+)</option>
+                            <option value="Pengeluaran">Pengeluaran (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Tanggal</label>
+                        <input type="date" id="ak-tanggal" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Kategori</label>
+                        <input type="text" id="ak-kategori" placeholder="Cth: Listrik, Perbaikan, Lain-lain" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Nominal (Rp)</label>
+                        <input type="number" id="ak-nominal" placeholder="100000" min="1" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Keterangan</label>
+                        <input type="text" id="ak-ket" placeholder="Detail transaksi" class="input-vintage w-full px-3 py-2.5 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Upload Bukti Foto (Opsional)</label>
+                        <input type="file" id="ak-foto" accept="image/*" class="input-vintage w-full px-3 py-2 text-xs">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+                        <button type="submit" class="btn-3d-gold px-6 py-2.5 rounded-xl text-sm font-bold">
+                            <i class="fa-solid fa-plus-circle mr-1"></i> Catat ke Arus Kas
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Riwayat Arus Kas -->
+            <div class="card-3d p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h3 class="font-display text-lg font-bold text-bali-woodDark">Buku Arus Kas Keluarga</h3>
+                    <div class="flex gap-2">
+                        <button onclick="exportExcel()" class="btn-3d-emerald px-3 py-1.5 rounded-lg text-xs font-semibold"><i class="fa-solid fa-file-excel mr-1"></i> Export Excel</button>
+                        <button onclick="exportPDF()" class="btn-3d-gold px-3 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i> Cetak PDF</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-bali-wood text-bali-goldLight text-xs uppercase">
+                            <tr>
+                                <th class="px-3 py-2.5 rounded-tl-lg">Tanggal</th>
+                                <th class="px-3 py-2.5">Jenis</th>
+                                <th class="px-3 py-2.5">Kategori</th>
+                                <th class="px-3 py-2.5">Keterangan</th>
+                                <th class="px-3 py-2.5">Nominal</th>
+                                <th class="px-3 py-2.5">Bukti</th>
+                                <th class="px-3 py-2.5 rounded-tr-lg text-center">Hapus</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-aruskas" class="divide-y divide-bali-lontarDark"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: LAPOR OWNER ==================== -->
+        <section id="section-laporan" class="hidden space-y-6">
+            <div class="card-3d-dark p-6 sm:p-8 text-center space-y-5">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-bali-gold/20 border-2 border-bali-gold flex items-center justify-center text-bali-gold text-3xl shadow-lg">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </div>
+                <h2 class="font-display text-2xl font-bold text-bali-goldLight">Laporan Bulanan ke 3 Owner</h2>
+                <p class="text-sm text-bali-lontar/90 max-w-2xl mx-auto">
+                    Setiap akhir bulan, unduh file <b>PDF Laporan Keuangan</b> (sudah memuat rincian pemasukan Garase/Ruko, pengeluaran, serta tanda/tautan foto bukti transaksi), lalu kirimkan langsung melalui WhatsApp ke masing-masing Owner.
+                </p>
+
+                <!-- Step 1: Unduh PDF -->
+                <div>
+                    <button onclick="exportPDF(true)" class="btn-3d-gold px-6 py-3 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-arrow-down text-lg"></i> 1. Unduh PDF Laporan Lengkap
+                    </button>
+                </div>
+
+                <!-- Step 2: Kirim ke 3 Owner -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 max-w-4xl mx-auto">
+                    <!-- Owner 1 -->
+                    <div class="bg-bali-woodDark/60 p-4 rounded-xl border border-bali-gold/30 flex flex-col justify-between gap-3 text-left">
+                        <div>
+                            <p class="text-xs text-bali-gold uppercase font-bold" id="label-owner-1">Owner 1</p>
+                            <p id="display-owner-wa-1" class="text-sm font-bold text-white mt-0.5">Belum diatur</p>
+                        </div>
+                        <button onclick="kirimLaporanWAOwner(0)" class="btn-3d-emerald w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> Kirim WA Owner 1
+                        </button>
+                    </div>
+                    <!-- Owner 2 -->
+                    <div class="bg-bali-woodDark/60 p-4 rounded-xl border border-bali-gold/30 flex flex-col justify-between gap-3 text-left">
+                        <div>
+                            <p class="text-xs text-bali-gold uppercase font-bold" id="label-owner-2">Owner 2</p>
+                            <p id="display-owner-wa-2" class="text-sm font-bold text-white mt-0.5">Belum diatur</p>
+                        </div>
+                        <button onclick="kirimLaporanWAOwner(1)" class="btn-3d-emerald w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> Kirim WA Owner 2
+                        </button>
+                    </div>
+                    <!-- Owner 3 -->
+                    <div class="bg-bali-woodDark/60 p-4 rounded-xl border border-bali-gold/30 flex flex-col justify-between gap-3 text-left">
+                        <div>
+                            <p class="text-xs text-bali-gold uppercase font-bold" id="label-owner-3">Owner 3</p>
+                            <p id="display-owner-wa-3" class="text-sm font-bold text-white mt-0.5">Belum diatur</p>
+                        </div>
+                        <button onclick="kirimLaporanWAOwner(2)" class="btn-3d-emerald w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> Kirim WA Owner 3
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="openSettingsModal()" class="btn-3d-wood px-4 py-2 rounded-lg text-xs font-bold">
+                        <i class="fa-solid fa-gear mr-1 text-bali-gold"></i> Atur Nama & Nomor WA 3 Owner
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-bali-goldLight/75">
+                    *Catatan: Demi keamanan browser, WhatsApp Web/App akan terbuka dengan ringkasan otomatis. Anda tinggal melampirkan (attach) file PDF yang baru saja terunduh.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-bali-woodLight mt-8">
+        <div class="max-w-xs mx-auto bali-divider mb-3 opacity-50"></div>
+        <p class="font-display font-semibold text-bali-woodDark">Kelola Keuangan Usaha Keluarga &bull; By Djiwa</p>
+    </footer>
+
+    <!-- Modal Pengaturan Nomor WA 3 Owner -->
+    <div id="modalSettings" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="card-3d max-w-md w-full p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-display text-lg font-bold text-bali-woodDark flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear text-bali-goldDark"></i> Pengaturan 3 Owner
+                </h3>
+                <button onclick="closeSettingsModal()" class="text-bali-terracotta text-xl"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div class="p-3 rounded-xl bg-bali-lontar/70 border border-bali-gold/40 space-y-2">
+                    <p class="text-xs font-bold text-bali-woodDark">Owner 1</p>
+                    <input type="text" id="input-owner-nama-1" placeholder="Nama Owner 1" class="input-vintage w-full px-3 py-1.5 text-sm">
+                    <input type="tel" id="input-owner-wa-1" placeholder="No. WA (Cth: 081234567890)" class="input-vintage w-full px-3 py-1.5 text-sm">
+                </div>
+                <div class="p-3 rounded-xl bg-bali-lontar/70 border border-bali-gold/40 space-y-2">
+                    <p class="text-xs font-bold text-bali-woodDark">Owner 2</p>
+                    <input type="text" id="input-owner-nama-2" placeholder="Nama Owner 2" class="input-vintage w-full px-3 py-1.5 text-sm">
+                    <input type="tel" id="input-owner-wa-2" placeholder="No. WA (Cth: 081234567890)" class="input-vintage w-full px-3 py-1.5 text-sm">
+                </div>
+                <div class="p-3 rounded-xl bg-bali-lontar/70 border border-bali-gold/40 space-y-2">
+                    <p class="text-xs font-bold text-bali-woodDark">Owner 3</p>
+                    <input type="text" id="input-owner-nama-3" placeholder="Nama Owner 3" class="input-vintage w-full px-3 py-1.5 text-sm">
+                    <input type="tel" id="input-owner-wa-3" placeholder="No. WA (Cth: 081234567890)" class="input-vintage w-full px-3 py-1.5 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-gray-300 text-gray-800 text-xs font-bold">Batal</button>
+                <button onclick="simpanOwnerWA()" class="btn-3d-gold px-5 py-2 rounded-xl text-xs font-bold">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Login Admin -->
+    <div id="modalAdmin" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="card-3d max-w-sm w-full p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-display text-lg font-bold text-bali-woodDark flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-bali-goldDark"></i> Login Admin
+                </h3>
+                <button onclick="closeAdminModal()" class="text-bali-terracotta text-xl"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div id="admin-login-view" class="space-y-3">
+                <p class="text-xs text-bali-woodLight">Masuk sebagai Admin untuk menginput, mengedit, menghapus data, dan mengirim laporan ke Owner.</p>
+                <form onsubmit="loginAdmin(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Username</label>
+                        <input type="text" id="admin-user" placeholder="admin" class="input-vintage w-full px-3 py-2 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Password</label>
+                        <input type="password" id="admin-pass" placeholder="••••••" class="input-vintage w-full px-3 py-2 text-sm" required>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl bg-gray-300 text-gray-800 text-xs font-bold">Batal</button>
+                        <button type="submit" class="btn-3d-gold px-5 py-2 rounded-xl text-xs font-bold">Masuk</button>
+                    </div>
+                </form>
+            </div>
+            <div id="admin-logout-view" class="hidden space-y-3 text-center">
+                <div class="w-12 h-12 mx-auto rounded-full bg-bali-emerald/15 text-bali-emerald flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <p class="text-sm font-bold text-bali-woodDark">Anda sedang login sebagai Admin</p>
+                <p class="text-xs text-bali-woodLight">Anda memiliki akses penuh untuk menginput, mengedit, menghapus, dan mengirim laporan.</p>
+
+                <!-- Form Ubah Password Admin -->
+                <div class="text-left p-3 rounded-xl bg-bali-lontar/70 border border-bali-gold/40 space-y-2 mt-2">
+                    <p class="text-xs font-bold text-bali-woodDark flex items-center gap-1.5">
+                        <i class="fa-solid fa-key text-bali-goldDark"></i> Ubah Password Admin
+                    </p>
+                    <form onsubmit="ubahPasswordAdmin(event)" class="space-y-2">
+                        <input type="password" id="admin-old-pass" placeholder="Password lama" class="input-vintage w-full px-3 py-1.5 text-xs" required>
+                        <input type="password" id="admin-new-pass" placeholder="Password baru" class="input-vintage w-full px-3 py-1.5 text-xs" required>
+                        <button type="submit" class="btn-3d-gold w-full py-1.5 rounded-lg text-xs font-bold">
+                            <i class="fa-solid fa-save mr-1"></i> Simpan Password Baru
+                        </button>
+                    </form>
+                </div>
+
+                <div class="flex justify-center gap-2 pt-2">
+                    <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl bg-gray-300 text-gray-800 text-xs font-bold">Tutup</button>
+                    <button type="button" onclick="logoutAdmin()" class="btn-3d-red px-5 py-2 rounded-xl text-xs font-bold">Logout Admin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application JavaScript -->
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        let isAdmin = sessionStorage.getItem('djiwa_isAdmin') === 'true';
+        const ADMIN_USER = 'admin';
+        let adminPass = '';
+        function openAdminModal() {
+            const loginView = document.getElementById('admin-login-view');
+            const logoutView = document.getElementById('admin-logout-view');
+            if (isAdmin) {
+                loginView.classList.add('hidden');
+                logoutView.classList.remove('hidden');
+                document.getElementById('admin-old-pass').value = '';
+                document.getElementById('admin-new-pass').value = '';
+            } else {
+                loginView.classList.remove('hidden');
+                logoutView.classList.add('hidden');
+                document.getElementById('admin-user').value = '';
+                document.getElementById('admin-pass').value = '';
+            }
+            document.getElementById('modalAdmin').classList.remove('hidden');
+            document.getElementById('modalAdmin').classList.add('flex');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('modalAdmin').classList.add('hidden');
+            document.getElementById('modalAdmin').classList.remove('flex');
+        }
+
+        function loginAdmin(e) {
+            e.preventDefault();
+            const u = document.getElementById('admin-user').value.trim();
+            const p = document.getElementById('admin-pass').value;
+            if (u === ADMIN_USER && p === adminPass) {
+                isAdmin = true;
+                sessionStorage.setItem('djiwa_isAdmin', 'true');
+                closeAdminModal();
+                updateAdminUI();
+                showToast('Berhasil login sebagai Admin!');
+            } else {
+                showToast('Username atau Password salah!', 'error');
+            }
+        }
+
+        function ubahPasswordAdmin(e) {
+            e.preventDefault();
+            const oldPass = document.getElementById('admin-old-pass').value;
+            const newPass = document.getElementById('admin-new-pass').value.trim();
+            if (oldPass !== adminPass) {
+                return showToast('Password lama tidak sesuai!', 'error');
+            }
+            if (newPass.length < 4) {
+                return showToast('Password baru minimal 4 karakter!', 'error');
+            }
+            adminPass = newPass;
+            localStorage.setItem('djiwa_adminPass', adminPass);
+            document.getElementById('admin-old-pass').value = '';
+            document.getElementById('admin-new-pass').value = '';
+            showToast('Password Admin berhasil diubah!');
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            sessionStorage.setItem('djiwa_isAdmin', 'false');
+            closeAdminModal();
+            updateAdminUI();
+            showToast('Anda telah keluar dari mode Admin (Mode Lihat Saja).', 'info');
+        }
+
+        function updateAdminUI() {
+            const btn = document.getElementById('btn-admin-status');
+            const lbl = document.getElementById('label-admin-btn');
+            if (isAdmin) {
+                lbl.textContent = 'Admin (Aktif)';
+                btn.classList.remove('btn-3d-wood');
+                btn.classList.add('btn-3d-emerald');
+            } else {
+                lbl.textContent = 'Admin';
+                btn.classList.remove('btn-3d-emerald');
+                btn.classList.add('btn-3d-wood');
+            }
+        }
+
+        let db = {owners:[{nama:'Owner 1',wa:''},{nama:'Owner 2',wa:''},{nama:'Owner 3',wa:''}],units:{garase:[],ruko:[]},penyewa:[],pembayaran:[],arusKas:[]};
+
+        function saveDB() {
+            localStorage.setItem('djiwa_owners', JSON.stringify(db.owners));
+            localStorage.setItem('djiwa_units', JSON.stringify(db.units));
+            localStorage.setItem('djiwa_penyewa', JSON.stringify(db.penyewa));
+            localStorage.setItem('djiwa_pembayaran', JSON.stringify(db.pembayaran));
+            localStorage.setItem('djiwa_aruskas', JSON.stringify(db.arusKas));
+        }
+
+        // ==================== UTILITIES ====================
+        function formatRupiah(angka) {
+            return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+        }
+
+        function formatWA(nomor) {
+            let clean = String(nomor || '').replace(/[^0-9]/g, '');
+            if (clean.startsWith('0')) clean = '62' + clean.substring(1);
+            return clean;
+        }
+
+        function showToast(pesan, tipe = 'success') {
+            const container = document.getElementById('toastContainer');
+            const colorClass = tipe === 'success' 
+                ? 'bg-bali-emerald text-white border-bali-gold' 
+                : tipe === 'error' 
+                    ? 'bg-bali-terracotta text-white border-red-300' 
+                    : 'bg-bali-wood text-bali-goldLight border-bali-gold';
+            const toast = document.createElement('div');
+            toast.className = `toast-anim pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 ${colorClass}`;
+            toast.innerHTML = `<i class="fa-solid ${tipe === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${pesan}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve(null);
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==================== NAVIGATION ====================
+        function switchTab(tabId) {
+            const sections = ['beranda', 'penyewa', 'pembayaran', 'aruskas', 'laporan'];
+            sections.forEach(s => {
+                document.getElementById(`section-${s}`).classList.add('hidden');
+                document.getElementById(`tab-${s}`).classList.remove('active');
+            });
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            renderAll();
+        }
+
+        // ==================== RENDERING ====================
+        function renderAll() {
+            renderBeranda();
+            renderPenyewa();
+            renderSelectPenyewa();
+            renderPembayaran();
+            renderArusKas();
+            for (let i = 0; i < 3; i++) {
+                const o = db.owners[i] || { nama: `Owner ${i + 1}`, wa: '' };
+                document.getElementById(`label-owner-${i + 1}`).textContent = o.nama || `Owner ${i + 1}`;
+                document.getElementById(`display-owner-wa-${i + 1}`).textContent = o.wa || 'Belum diatur';
+            }
+        }
+
+        function renderBeranda() {
+            let totalMasuk = 0, countMasuk = 0;
+            let totalKeluar = 0, countKeluar = 0;
+
+            db.arusKas.forEach(item => {
+                if (item.jenis === 'Pemasukan') {
+                    totalMasuk += Number(item.nominal);
+                    countMasuk++;
+                } else {
+                    totalKeluar += Number(item.nominal);
+                    countKeluar++;
+                }
+            });
+
+            const saldo = totalMasuk - totalKeluar;
+            document.getElementById('dash-saldo').textContent = formatRupiah(saldo);
+            document.getElementById('dash-pemasukan').textContent = formatRupiah(totalMasuk);
+            document.getElementById('dash-pengeluaran').textContent = formatRupiah(totalKeluar);
+            document.getElementById('dash-count-masuk').textContent = `${countMasuk} transaksi tercatat`;
+            document.getElementById('dash-count-keluar').textContent = `${countKeluar} transaksi tercatat`;
+
+            const jmlGarase = db.penyewa.filter(p => p.kategori === 'Garase').length;
+            const jmlRuko = db.penyewa.filter(p => p.kategori === 'Ruko').length;
+            document.getElementById('dash-total-garase').textContent = `${jmlGarase} Unit`;
+            document.getElementById('dash-total-ruko').textContent = `${jmlRuko} Unit`;
+
+            // Render Garase / Ruko Kosong
+            const terisiGarase = db.penyewa.filter(p => p.kategori === 'Garase').map(p => p.nomor.trim().toUpperCase());
+            const terisiRuko = db.penyewa.filter(p => p.kategori === 'Ruko').map(p => p.nomor.trim().toUpperCase());
+
+            const kosongGarase = (db.units.garase || []).filter(u => !terisiGarase.includes(u.trim().toUpperCase()));
+            const kosongRuko = (db.units.ruko || []).filter(u => !terisiRuko.includes(u.trim().toUpperCase()));
+
+            const elGaraseKosong = document.getElementById('list-garase-kosong');
+            const elRukoKosong = document.getElementById('list-ruko-kosong');
+
+            elGaraseKosong.innerHTML = kosongGarase.length > 0
+                ? kosongGarase.map(u => `<span class="px-3 py-1 rounded-lg bg-amber-100 border border-bali-gold text-bali-woodDark text-xs font-bold shadow-sm">No. ${u}</span>`).join('')
+                : `<span class="text-xs font-semibold text-bali-emerald"><i class="fa-solid fa-check-circle mr-1"></i>Semua Garase terisi penuh</span>`;
+
+            elRukoKosong.innerHTML = kosongRuko.length > 0
+                ? kosongRuko.map(u => `<span class="px-3 py-1 rounded-lg bg-orange-100 border border-bali-terracotta/50 text-bali-woodDark text-xs font-bold shadow-sm">No. ${u}</span>`).join('')
+                : `<span class="text-xs font-semibold text-bali-emerald"><i class="fa-solid fa-check-circle mr-1"></i>Semua Ruko terisi penuh</span>`;
+
+            // Notifikasi H-3 Jatuh Tempo
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const notifList = document.getElementById('list-notifikasi');
+            notifList.innerHTML = '';
+
+            const dueItems = db.pembayaran.filter(b => {
+                if (b.masukArusKas) return false; // sudah dibayar & masuk kas
+                const tgl = new Date(b.jatuhTempo);
+                tgl.setHours(0, 0, 0, 0);
+                const diffDays = Math.ceil((tgl - today) / 86400000);
+                return diffDays <= 3;
+            });
+
+            document.getElementById('badge-notif-count').textContent = `${dueItems.length} Pengingat`;
+
+            if (dueItems.length === 0) {
+                notifList.innerHTML = `
+                    <div class="col-span-full text-center py-6 text-bali-woodLight bg-bali-lontar/50 rounded-xl border border-dashed border-bali-gold">
+                        <i class="fa-solid fa-check-double text-2xl text-bali-emerald mb-1"></i>
+                        <p class="text-sm font-semibold">Tidak ada tagihan yang mendekati jatuh tempo (H-3).</p>
+                    </div>`;
+                return;
+            }
+
+            dueItems.forEach(item => {
+                const tgl = new Date(item.jatuhTempo);
+                tgl.setHours(0, 0, 0, 0);
+                const diffDays = Math.ceil((tgl - today) / 86400000);
+                let labelHari = diffDays < 0 ? `Terlewat ${Math.abs(diffDays)} hari` : diffDays === 0 ? 'Jatuh Tempo HARI INI' : `${diffDays} hari lagi`;
+                let pesanWA = encodeURIComponent(
+                    `Om Swastyastu / Halo Bapak/Ibu ${item.nama},\n\nKami mengingatkan bahwa sewa *${item.kategori} No. ${item.nomor}* sebesar *${formatRupiah(item.nominal)}* akan jatuh tempo pada *${item.jatuhTempo}* (${labelHari}).\n\nTerima kasih atas kerja samanya.\n- Pengelola Usaha Keluarga (By Djiwa)`
+                );
+                let waLink = `https://wa.me/${formatWA(item.hp)}?text=${pesanWA}`;
+
+                notifList.innerHTML += `
+                    <div class="p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-100 border border-bali-terracotta/40 shadow-sm flex flex-col justify-between gap-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="px-2 py-0.5 rounded bg-bali-terracotta text-white text-[10px] font-bold uppercase">${labelHari}</span>
+                                <h4 class="font-bold text-bali-woodDark mt-1">${item.kategori} ${item.nomor} - ${item.nama}</h4>
+                                <p class="text-xs text-bali-woodLight">Jatuh Tempo: <b>${item.jatuhTempo}</b> &bull; Tagihan: <b>${formatRupiah(item.nominal)}</b></p>
+                            </div>
+                        </div>
+                        <a href="${waLink}" target="_blank" class="btn-3d-emerald w-full py-2 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-base"></i> Kirim Pengingat WA ke Penyewa
+                        </a>
+                    </div>`;
+            });
+        }
+
+        function renderPenyewa() {
+            const tbGarase = document.getElementById('tbody-garase');
+            const tbRuko = document.getElementById('tbody-ruko');
+            tbGarase.innerHTML = '';
+            tbRuko.innerHTML = '';
+
+            db.penyewa.forEach(p => {
+                const row = `
+                    <tr class="hover:bg-bali-lontar/70">
+                        <td class="px-3 py-2.5 font-bold text-bali-woodDark">${p.nomor}</td>
+                        <td class="px-3 py-2.5">${p.nama}</td>
+                        <td class="px-3 py-2.5">
+                            <a href="https://wa.me/${formatWA(p.hp)}" target="_blank" class="text-bali-emerald font-semibold hover:underline">
+                                <i class="fa-brands fa-whatsapp mr-1"></i>${p.hp}
+                            </a>
+                        </td>
+                        <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                            <button onclick="openEditPenyewa(${p.id})" class="text-bali-goldDark hover:scale-110 transition mr-3" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="hapusPenyewa(${p.id})" class="text-bali-terracotta hover:scale-110 transition" title="Hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+                if (p.kategori === 'Garase') tbGarase.innerHTML += row;
+                else tbRuko.innerHTML += row;
+            });
+
+            if (!tbGarase.innerHTML) tbGarase.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-xs text-bali-woodLight">Belum ada data penyewa Garase.</td></tr>`;
+            if (!tbRuko.innerHTML) tbRuko.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-xs text-bali-woodLight">Belum ada data penyewa Ruko.</td></tr>`;
+        }
+
+        function renderSelectPenyewa() {
+            const selG = document.getElementById('bg-penyewa');
+            const selR = document.getElementById('br-penyewa');
+            selG.innerHTML = '<option value="">-- Pilih Penyewa Garase --</option>';
+            selR.innerHTML = '<option value="">-- Pilih Penyewa Ruko --</option>';
+
+            db.penyewa.forEach(p => {
+                const opt = `<option value="${p.id}">${p.nomor} - ${p.nama}</option>`;
+                if (p.kategori === 'Garase') selG.innerHTML += opt;
+                else selR.innerHTML += opt;
+            });
+        }
+
+        function renderPembayaran() {
+            const tbody = document.getElementById('tbody-pembayaran');
+            tbody.innerHTML = '';
+
+            if (db.pembayaran.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-xs text-bali-woodLight">Belum ada data pembayaran Garase / Ruko.</td></tr>`;
+                return;
+            }
+
+            db.pembayaran.slice().reverse().forEach(b => {
+                const fotoBtn = b.foto 
+                    ? `<button onclick="lihatFoto('${b.foto}')" class="px-2 py-1 rounded bg-bali-gold/25 text-bali-woodDark text-xs font-bold hover:bg-bali-gold/50"><i class="fa-solid fa-image mr-1"></i>Lihat</button>`
+                    : `<span class="text-xs text-gray-400">-</span>`;
+
+                const statusBtn = b.masukArusKas
+                    ? `<span class="px-2.5 py-1 rounded-full bg-bali-emerald/15 text-bali-emerald text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Masuk Arus Kas</span>`
+                    : `<button onclick="masukkanKeArusKas(${b.id})" class="btn-3d-emerald px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">
+                            <i class="fa-solid fa-circle-arrow-right mr-1"></i> Masukkan ke Arus Kas
+                       </button>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-bali-lontar/70">
+                        <td class="px-3 py-3 font-bold text-bali-woodDark">${b.kategori} <span class="text-bali-goldDark">${b.nomor}</span></td>
+                        <td class="px-3 py-3">${b.nama}</td>
+                        <td class="px-3 py-3 text-xs font-semibold">${b.jatuhTempo}</td>
+                        <td class="px-3 py-3 font-bold text-bali-emerald">${formatRupiah(b.nominal)}</td>
+                        <td class="px-3 py-3">${fotoBtn}</td>
+                        <td class="px-3 py-3">${statusBtn}</td>
+                        <td class="px-3 py-3 text-center whitespace-nowrap">
+                            <button onclick="openEditPembayaran(${b.id})" class="text-bali-goldDark hover:scale-110 transition mr-3" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="hapusPembayaran(${b.id})" class="text-bali-terracotta hover:scale-110 transition" title="Hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function renderArusKas() {
+            const tbody = document.getElementById('tbody-aruskas');
+            tbody.innerHTML = '';
+
+            if (db.arusKas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-xs text-bali-woodLight">Belum ada transaksi arus kas.</td></tr>`;
+                return;
+            }
+
+            db.arusKas.slice().reverse().forEach(item => {
+                const isMasuk = item.jenis === 'Pemasukan';
+                const fotoBtn = item.foto 
+                    ? `<button onclick="lihatFoto('${item.foto}')" class="px-2 py-1 rounded bg-bali-gold/25 text-bali-woodDark text-xs font-bold"><i class="fa-solid fa-image mr-1"></i>Lihat</button>`
+                    : `<span class="text-xs text-gray-400">-</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-bali-lontar/70">
+                        <td class="px-3 py-2.5 text-xs">${item.tanggal}</td>
+                        <td class="px-3 py-2.5">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isMasuk ? 'bg-bali-emerald/15 text-bali-emerald' : 'bg-bali-terracotta/15 text-bali-terracotta'}">
+                                ${item.jenis}
+                            </span>
+                        </td>
+                        <td class="px-3 py-2.5 font-semibold text-xs">${item.kategori}</td>
+                        <td class="px-3 py-2.5 text-xs">${item.keterangan}</td>
+                        <td class="px-3 py-2.5 font-bold ${isMasuk ? 'text-bali-emerald' : 'text-bali-terracotta'}">
+                            ${isMasuk ? '+' : '-'} ${formatRupiah(item.nominal)}
+                        </td>
+                        <td class="px-3 py-2.5">${fotoBtn}</td>
+                        <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                            <button onclick="openEditArusKas(${item.id})" class="text-bali-goldDark hover:scale-110 transition mr-3" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="hapusArusKas(${item.id})" class="text-bali-terracotta hover:scale-110 transition" title="Hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        // ==================== ACTIONS: PENYEWA ====================
+        function simpanPenyewa(e) {
+            e.preventDefault();
+            if (!requireAdmin()) return;
+            const kategori = document.getElementById('p-kategori').value;
+            const nomor = document.getElementById('p-nomor').value.trim();
+            const nama = document.getElementById('p-nama').value.trim();
+            const hp = document.getElementById('p-hp').value.trim();
+
+            db.penyewa.push({ id: Date.now(), kategori, nomor, nama, hp });
+            saveDB();
+            e.target.reset();
+            renderAll();
+            showToast(`Penyewa ${kategori} (${nomor}) berhasil ditambahkan!`);
+        }
+
+        function hapusPenyewa(id) {
+            if (!requireAdmin()) return;
+            db.penyewa = db.penyewa.filter(p => p.id !== id);
+            saveDB();
+            renderAll();
+            showToast('Data penyewa dihapus.', 'info');
+        }
+
+        // ==================== ACTIONS: PEMBAYARAN ====================
+        async function simpanPembayaran(e, kategori) {
+            e.preventDefault();
+            if (!requireAdmin()) return;
+            const prefix = kategori === 'Garase' ? 'bg' : 'br';
+            const penyewaId = Number(document.getElementById(`${prefix}-penyewa`).value);
+            const p = db.penyewa.find(x => x.id === penyewaId);
+            if (!p) return showToast('Pilih penyewa terlebih dahulu!', 'error');
+
+            const nominal = Number(document.getElementById(`${prefix}-nominal`).value);
+            const jatuhTempo = document.getElementById(`${prefix}-tempo`).value;
+            const keterangan = document.getElementById(`${prefix}-ket`).value.trim() || `Pembayaran ${kategori} ${p.nomor}`;
+            const fileInput = document.getElementById(`${prefix}-foto`);
+            const foto = await fileToBase64(fileInput.files[0]);
+
+            db.pembayaran.push({
+                id: Date.now(),
+                penyewaId: p.id,
+                kategori: p.kategori,
+                nomor: p.nomor,
+                nama: p.nama,
+                hp: p.hp,
+                nominal,
+                jatuhTempo,
+                keterangan,
+                foto,
+                masukArusKas: false
+            });
+
+            saveDB();
+            e.target.reset();
+            renderAll();
+            showToast(`Pembayaran ${kategori} disimpan! Klik "Masukkan ke Arus Kas" jika dana sudah diterima.`);
+        }
+
+        function masukkanKeArusKas(id) {
+            if (!requireAdmin()) return;
+            const b = db.pembayaran.find(x => x.id === id);
+            if (!b || b.masukArusKas) return;
+
+            b.masukArusKas = true;
+            db.arusKas.push({
+                id: Date.now(),
+                tanggal: new Date().toISOString().split('T')[0],
+                jenis: 'Pemasukan',
+                kategori: `Sewa ${b.kategori} (${b.nomor})`,
+                keterangan: `${b.nama} - ${b.keterangan} (JT: ${b.jatuhTempo})`,
+                nominal: b.nominal,
+                foto: b.foto
+            });
+
+            saveDB();
+            renderAll();
+            showToast(`Berhasil dimasukkan ke Arus Kas Pemasukan!`);
+        }
+
+        function hapusPembayaran(id) {
+            if (!requireAdmin()) return;
+            db.pembayaran = db.pembayaran.filter(x => x.id !== id);
+            saveDB();
+            renderAll();
+            showToast('Data pembayaran dihapus.', 'info');
+        }
+
+        // ==================== ACTIONS: ARUS KAS ====================
+        async function simpanArusKas(e) {
+            e.preventDefault();
+            if (!requireAdmin()) return;
+            const jenis = document.getElementById('ak-jenis').value;
+            const tanggal = document.getElementById('ak-tanggal').value;
+            const kategori = document.getElementById('ak-kategori').value.trim();
+            const nominal = Number(document.getElementById('ak-nominal').value);
+            const keterangan = document.getElementById('ak-ket').value.trim();
+            const foto = await fileToBase64(document.getElementById('ak-foto').files[0]);
+
+            db.arusKas.push({ id: Date.now(), tanggal, jenis, kategori, keterangan, nominal, foto });
+            saveDB();
+            e.target.reset();
+            document.getElementById('ak-tanggal').value = new Date().toISOString().split('T')[0];
+            renderAll();
+            showToast(`Transaksi ${jenis} berhasil dicatat!`);
+        }
+
+        function hapusArusKas(id) {
+            if (!requireAdmin()) return;
+            db.arusKas = db.arusKas.filter(x => x.id !== id);
+            saveDB();
+            renderAll();
+            showToast('Transaksi arus kas dihapus.', 'info');
+        }
+
+        // ==================== ACTIONS: EDIT MODAL (PENYEWA / PEMBAYARAN / ARUS KAS) ====================
+        function openEditModal(title, type, id, htmlFields) {
+            document.getElementById('modalEditTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-bali-goldDark"></i> ${title}`;
+            document.getElementById('edit-type').value = type;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('editFields').innerHTML = htmlFields;
+            document.getElementById('modalEdit').classList.remove('hidden');
+            document.getElementById('modalEdit').classList.add('flex');
+        }
+
+        function closeEditModal() {
+            document.getElementById('modalEdit').classList.add('hidden');
+            document.getElementById('modalEdit').classList.remove('flex');
+        }
+
+        function openEditPenyewa(id) {
+            if (!requireAdmin()) return;
+            const p = db.penyewa.find(x => x.id === id);
+            if (!p) return;
+            openEditModal('Edit Data Penyewa', 'penyewa', id, `
+                <div>
+                    <label class="block text-xs font-bold text-bali-wood mb-1">Kategori</label>
+                    <select id="ed-p-kategori" class="input-vintage w-full px-3 py-2 text-sm" required>
+                        <option value="Garase" ${p.kategori === 'Garase' ? 'selected' : ''}>Garase</option>
+                        <option value="Ruko" ${p.kategori === 'Ruko' ? 'selected' : ''}>Ruko</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-bali-wood mb-1">Nomor Unit</label>
+                    <input type="text" id="ed-p-nomor" value="${p.nomor}" class="input-vintage w-full px-3 py-2 text-sm" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-bali-wood mb-1">Nama Penyewa</label>
+                    <input type="text" id="ed-p-nama" value="${p.nama}" class="input-vintage w-full px-3 py-2 text-sm" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-bali-wood mb-1">No. Handphone (WA)</label>
+                    <input type="tel" id="ed-p-hp" value="${p.hp}" class="input-vintage w-full px-3 py-2 text-sm" required>
+                </div>
+            `);
+        }
+
+        function openEditPembayaran(id) {
+            if (!requireAdmin()) return;
+            const b = db.pembayaran.find(x => x.id === id);
+            if (!b) return;
+            openEditModal(`Edit Pembayaran ${b.kategori} ${b.nomor}`, 'pembayaran', id, `
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Nominal (Rp)</label>
+                        <input type="number" id="ed-b-nominal" value="${b.nominal}" min="1" class="input-vintage w-full px-3 py-2 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Tanggal Jatuh Tempo</label>
+                        <input type="date" id="ed-b-tempo" value="${b.jatuhTempo}" class="input-vintage w-full px-3 py-2 text-sm" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-bali-wood mb-1">Keterangan</label>
+                    <input type="text" id="ed-b-ket" value="${b.keterangan}" class="input-vintage w-full px-3 py-2 text-sm" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-bali-wood mb-1">Ganti Foto Bukti (Opsional)</label>
+                    <input type="file" id="ed-b-foto" accept="image/*" class="input-vintage w-full px-3 py-2 text-xs">
+                    ${b.foto ? `<label class="inline-flex items-center gap-1.5 mt-2 text-xs text-bali-terracotta font-semibold cursor-pointer"><input type="checkbox" id="ed-b-hapusfoto"> Hapus foto bukti saat ini</label>` : ''}
+                </div>
+            `);
+        }
+
+        function openEditArusKas(id) {
+            if (!requireAdmin()) return;
+            const item = db.arusKas.find(x => x.id === id);
+            if (!item) return;
+            openEditModal('Edit Transaksi Arus Kas', 'aruskas', id, `
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Jenis Transaksi</label>
+                        <select id="ed-ak-jenis" class="input-vintage w-full px-3 py-2 text-sm" required>
+                            <option value="Pemasukan" ${item.jenis === 'Pemasukan' ? 'selected' : ''}>Pemasukan (+)</option>
+                            <option value="Pengeluaran" ${item.jenis === 'Pengeluaran' ? 'selected' : ''}>Pengeluaran (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Tanggal</label>
+                        <input type="date" id="ed-ak-tanggal" value="${item.tanggal}" class="input-vintage w-full px-3 py-2 text-sm" required>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Kategori</label>
+                        <input type="text" id="ed-ak-kategori" value="${item.kategori}" class="input-vintage w-full px-3 py-2 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-bali-wood mb-1">Nominal (Rp)</label>
+                        <input type="number" id="ed-ak-nominal" value="${item.nominal}" min="1" class="input-vintage w-full px-3 py-2 text-sm" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-bali-wood mb-1">Keterangan</label>
+                    <input type="text" id="ed-ak-ket" value="${item.keterangan}" class="input-vintage w-full px-3 py-2 text-sm" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-bali-wood mb-1">Ganti Foto Bukti (Opsional)</label>
+                    <input type="file" id="ed-ak-foto" accept="image/*" class="input-vintage w-full px-3 py-2 text-xs">
+                    ${item.foto ? `<label class="inline-flex items-center gap-1.5 mt-2 text-xs text-bali-terracotta font-semibold cursor-pointer"><input type="checkbox" id="ed-ak-hapusfoto"> Hapus foto bukti saat ini</label>` : ''}
+                </div>
+            `);
+        }
+
+        async function simpanEdit(e) {
+            e.preventDefault();
+            const type = document.getElementById('edit-type').value;
+            const id = Number(document.getElementById('edit-id').value);
+
+            if (type === 'penyewa') {
+                const p = db.penyewa.find(x => x.id === id);
+                if (p) {
+                    p.kategori = document.getElementById('ed-p-kategori').value;
+                    p.nomor = document.getElementById('ed-p-nomor').value.trim();
+                    p.nama = document.getElementById('ed-p-nama').value.trim();
+                    p.hp = document.getElementById('ed-p-hp').value.trim();
+                }
+            } else if (type === 'pembayaran') {
+                const b = db.pembayaran.find(x => x.id === id);
+                if (b) {
+                    b.nominal = Number(document.getElementById('ed-b-nominal').value);
+                    b.jatuhTempo = document.getElementById('ed-b-tempo').value;
+                    b.keterangan = document.getElementById('ed-b-ket').value.trim();
+                    const fileInput = document.getElementById('ed-b-foto');
+                    const hapusFoto = document.getElementById('ed-b-hapusfoto');
+                    if (fileInput && fileInput.files[0]) {
+                        b.foto = await fileToBase64(fileInput.files[0]);
+                    } else if (hapusFoto && hapusFoto.checked) {
+                        b.foto = null;
+                    }
+                }
+            } else if (type === 'aruskas') {
+                const item = db.arusKas.find(x => x.id === id);
+                if (item) {
+                    item.jenis = document.getElementById('ed-ak-jenis').value;
+                    item.tanggal = document.getElementById('ed-ak-tanggal').value;
+                    item.kategori = document.getElementById('ed-ak-kategori').value.trim();
+                    item.nominal = Number(document.getElementById('ed-ak-nominal').value);
+                    item.keterangan = document.getElementById('ed-ak-ket').value.trim();
+                    const fileInput = document.getElementById('ed-ak-foto');
+                    const hapusFoto = document.getElementById('ed-ak-hapusfoto');
+                    if (fileInput && fileInput.files[0]) {
+                        item.foto = await fileToBase64(fileInput.files[0]);
+                    } else if (hapusFoto && hapusFoto.checked) {
+                        item.foto = null;
+                    }
+                }
+            }
+
+            saveDB();
+            closeEditModal();
+            renderAll();
+            showToast('Perubahan berhasil disimpan!');
+        }
+
+        // ==================== MODALS ====================
+        function openSettingsModal() {
+            for (let i = 0; i < 3; i++) {
+                const o = db.owners[i] || { nama: `Owner ${i + 1}`, wa: '' };
+                document.getElementById(`input-owner-nama-${i + 1}`).value = o.nama || '';
+                document.getElementById(`input-owner-wa-${i + 1}`).value = o.wa || '';
+            }
+            document.getElementById('modalSettings').classList.remove('hidden');
+            document.getElementById('modalSettings').classList.add('flex');
+        }
+        function closeSettingsModal() {
+            document.getElementById('modalSettings').classList.add('hidden');
+            document.getElementById('modalSettings').classList.remove('flex');
+        }
+        function simpanOwnerWA() {
+            db.owners = [0, 1, 2].map(i => ({
+                nama: document.getElementById(`input-owner-nama-${i + 1}`).value.trim() || `Owner ${i + 1}`,
+                wa: document.getElementById(`input-owner-wa-${i + 1}`).value.trim()
+            }));
+            saveDB();
+            closeSettingsModal();
+            renderAll();
+            showToast('Data 3 Owner berhasil disimpan!');
+        }
+        function kirimLaporanWAOwner(index = 0) {
+            if (!requireAdmin()) return;
+            const owner = db.owners[index];
+            if (!owner || !owner.wa) {
+                openSettingsModal();
+                return showToast(`Silakan atur Nomor WhatsApp ${owner ? owner.nama : 'Owner'} terlebih dahulu.`, 'error');
+            }
+            let totalMasuk = 0, totalKeluar = 0;
+            db.arusKas.forEach(i => {
+                if (i.jenis === 'Pemasukan') totalMasuk += Number(i.nominal);
+                else totalKeluar += Number(i.nominal);
+            });
+            const pesan = encodeURIComponent(
+                `Om Swastyastu / Halo ${owner.nama},\n\nBerikut kami sampaikan *Laporan Keuangan Usaha Keluarga (By Djiwa)* per tanggal ${new Date().toLocaleDateString('id-ID')}:\n\n` +
+                `• Total Pemasukan: *${formatRupiah(totalMasuk)}*\n` +
+                `• Total Pengeluaran: *${formatRupiah(totalKeluar)}*\n` +
+                `• Saldo Akhir: *${formatRupiah(totalMasuk - totalKeluar)}*\n\n` +
+                `Detail pemasukan Garase/Ruko beserta keterangan bukti transaksi terlampir pada file PDF berikut. Terima kasih.`
+            );
+            window.open(`https://wa.me/${formatWA(owner.wa)}?text=${pesan}`, '_blank');
+        }
+        function simpanOwnerWA() {
+            db.ownerWA = document.getElementById('input-owner-wa').value.trim();
+            saveDB();
+            closeSettingsModal();
+            renderAll();
+            showToast('Nomor WhatsApp Owner disimpan!');
+        }
+
+        function lihatFoto(src) {
+            document.getElementById('previewFotoImg').src = src;
+            document.getElementById('modalFoto').classList.remove('hidden');
+            document.getElementById('modalFoto').classList.add('flex');
+        }
+        function closeFotoModal() {
+            document.getElementById('modalFoto').classList.add('hidden');
+            document.getElementById('modalFoto').classList.remove('flex');
+        }
+
+        function openUnitModal() {
+            if (!requireAdmin()) return;
+            document.getElementById('input-all-garase').value = (db.units.garase || []).join(', ');
+            document.getElementById('input-all-ruko').value = (db.units.ruko || []).join(', ');
+            document.getElementById('modalUnit').classList.remove('hidden');
+            document.getElementById('modalUnit').classList.add('flex');
+        }
+        function closeUnitModal() {
+            document.getElementById('modalUnit').classList.add('hidden');
+            document.getElementById('modalUnit').classList.remove('flex');
+        }
+        function simpanUnit() {
+            const gStr = document.getElementById('input-all-garase').value;
+            const rStr = document.getElementById('input-all-ruko').value;
+            db.units = {
+                garase: gStr.split(',').map(s => s.trim()).filter(Boolean),
+                ruko: rStr.split(',').map(s => s.trim()).filter(Boolean)
+            };
+            saveDB();
+            closeUnitModal();
+            renderAll();
+            showToast('Daftar nomor unit Garase & Ruko diperbarui!');
+        }
+
+        // ==================== EXPORT PDF, EXCEL & WA OWNER ====================
+        function exportExcel() {
+            const rows = db.arusKas.map(item => ({
+                Tanggal: item.tanggal,
+                Jenis: item.jenis,
+                Kategori: item.kategori,
+                Keterangan: item.keterangan,
+                Nominal: item.nominal,
+                BuktiFoto: item.foto ? 'Ada Bukti Foto (Tersimpan di Aplikasi)' : 'Tidak Ada'
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Arus Kas');
+            XLSX.writeFile(wb, `Laporan_Keuangan_Djiwa_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('File Excel berhasil diunduh!');
+        }
+
+        function exportPDF(forOwner = false) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Header
+            doc.setFillColor(62, 39, 35);
+            doc.rect(0, 0, 210, 28, 'F');
+            doc.setTextColor(243, 229, 171);
+            doc.setFontSize(16);
+            doc.text('KELOLA KEUANGAN USAHA KELUARGA', 14, 13);
+            doc.setFontSize(10);
+            doc.text('By Djiwa - Laporan Keuangan & Bukti Transaksi', 14, 21);
+
+            let totalMasuk = 0, totalKeluar = 0;
+            db.arusKas.forEach(i => {
+                if (i.jenis === 'Pemasukan') totalMasuk += Number(i.nominal);
+                else totalKeluar += Number(i.nominal);
+            });
+
+            doc.setTextColor(38, 20, 14);
+            doc.setFontSize(11);
+            doc.text(`Tanggal Cetak : ${new Date().toLocaleDateString('id-ID')}`, 14, 38);
+            doc.text(`Total Pemasukan : ${formatRupiah(totalMasuk)}`, 14, 45);
+            doc.text(`Total Pengeluaran : ${formatRupiah(totalKeluar)}`, 14, 52);
+            doc.setFont(undefined, 'bold');
+            doc.text(`Saldo Akhir : ${formatRupiah(totalMasuk - totalKeluar)}`, 14, 59);
+            doc.setFont(undefined, 'normal');
+
+            // Tabel Arus Kas
+            const bodyData = db.arusKas.map(item => [
+                item.tanggal,
+                item.jenis,
+                item.kategori,
+                item.keterangan,
+                formatRupiah(item.nominal),
+                item.foto ? 'Ada Foto (Tersimpan di App)' : '-'
+            ]);
+
+            doc.autoTable({
+                startY: 66,
+                head: [['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Nominal', 'Bukti Transaksi']],
+                body: bodyData,
+                headStyles: { fillColor: [62, 39, 35], textColor: [243, 229, 171] },
+                styles: { fontSize: 8 }
+            });
+
+            const fileName = `Laporan_Keuangan_Djiwa_${new Date().toISOString().split('T')[0]}.pdf`;
+            doc.save(fileName);
+            showToast(forOwner ? 'PDF siap dikirim! Lanjutkan klik tombol WA Owner.' : 'File PDF berhasil diunduh!');
+        }
+
+        function kirimLaporanWAOwner() {
+            if (!db.ownerWA) {
+                openSettingsModal();
+                return showToast('Silakan atur Nomor WhatsApp Owner terlebih dahulu.', 'error');
+            }
+            let totalMasuk = 0, totalKeluar = 0;
+            db.arusKas.forEach(i => {
+                if (i.jenis === 'Pemasukan') totalMasuk += Number(i.nominal);
+                else totalKeluar += Number(i.nominal);
+            });
+            const pesan = encodeURIComponent(
+                `Om Swastyastu / Halo Owner,\n\nBerikut kami sampaikan *Laporan Keuangan Usaha Keluarga (By Djiwa)* per tanggal ${new Date().toLocaleDateString('id-ID')}:\n\n` +
+                `• Total Pemasukan: *${formatRupiah(totalMasuk)}*\n` +
+                `• Total Pengeluaran: *${formatRupiah(totalKeluar)}*\n` +
+                `• Saldo Akhir: *${formatRupiah(totalMasuk - totalKeluar)}*\n\n` +
+                `Detail pemasukan Garase/Ruko beserta keterangan bukti transaksi terlampir pada file PDF berikut. Terima kasih.`
+            );
+            window.open(`https://wa.me/${formatWA(db.ownerWA)}?text=${pesan}`, '_blank');
+        }
+
+        // ==================== INIT ====================
+        window.onload = function() {
+            document.getElementById('ak-tanggal').value = new Date().toISOString().split('T')[0];
+            updateAdminUI();
+            renderAll();
+        };
+    </script>
+<script>
+// ===== SAMBUNGAN KE GOOGLE SPREADSHEET =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbwQQNkFGVHS0mBZtyRExooIsm5HI9fRzfWtaTRvagHZs9V16U-4FPzGNcAYVx0ZvpK7/exec';
+let versi = null, antrean = Promise.resolve();
+const api = body => fetch(API_URL, {method: 'POST', body: JSON.stringify(body)}).then(r => r.json());
+const sandi = () => sessionStorage.getItem('djiwa_pass') || '';
+
+async function muatData() {
+    let kode = localStorage.getItem('djiwa_kode') || prompt('Masukkan kode keluarga:') || '';
+    try {
+        const r = await api({action: 'load', kode, pass: sandi()});
+        if (r.error) {
+            localStorage.removeItem('djiwa_kode');
+            return showToast(r.error === 'KODE' ? 'Kode salah. Muat ulang halaman.' : r.error, 'error');
+        }
+        localStorage.setItem('djiwa_kode', kode);
+        db = r.db; versi = r.versi; renderAll();
+    } catch (e) { showToast('Gagal terhubung ke database. Cek internet / API_URL.', 'error'); }
+}
+
+saveDB = function () {
+    antrean = antrean.then(async () => {
+        const r = await api({action: 'save', pass: sandi(), versi, db});
+        if (r.error) return showToast('TIDAK TERSIMPAN: ' + r.error, 'error');
+        versi = r.versi;
+        ['pembayaran', 'arusKas'].forEach(t => db[t].forEach(x => {
+            const s = r.db[t].find(y => y.id === x.id);
+            if (s && String(x.foto).startsWith('data:')) x.foto = s.foto;
+        }));
+        renderAll();
+        showToast('Tersimpan di Spreadsheet');
+    }).catch(() => showToast('TIDAK TERSIMPAN: koneksi bermasalah', 'error'));
+};
+
+loginAdmin = async function (e) {
+    e.preventDefault();
+    const u = document.getElementById('admin-user').value.trim();
+    const pass = document.getElementById('admin-pass').value;
+    const r = await api({action: 'login', pass}).catch(() => ({error: 'Koneksi bermasalah'}));
+    if (u !== ADMIN_USER || r.error) return showToast('Login gagal', 'error');
+    isAdmin = true;
+    sessionStorage.setItem('djiwa_isAdmin', 'true');
+    sessionStorage.setItem('djiwa_pass', pass);
+    closeAdminModal(); updateAdminUI(); showToast('Berhasil login sebagai Admin!');
+};
+
+ubahPasswordAdmin = async function (e) {
+    e.preventDefault();
+    const pass = document.getElementById('admin-old-pass').value;
+    const baru = document.getElementById('admin-new-pass').value.trim();
+    const r = await api({action: 'pass', pass, baru}).catch(() => ({error: 'Koneksi bermasalah'}));
+    if (r.error) return showToast(r.error, 'error');
+    sessionStorage.setItem('djiwa_pass', baru);
+    e.target.reset(); showToast('Password Admin berhasil diubah!');
+};
+
+window.addEventListener('load', () => { if (!sandi()) { isAdmin = false; updateAdminUI(); } muatData(); });
+</script>
+</body>
+</html>
