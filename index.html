@@ -1641,6 +1641,9 @@
             renderAll();
         };
     </script>
+<div id="modalEdit" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4" style="z-index:48"><div class="card-3d p-4 w-full max-w-md space-y-3" style="max-height:85vh;overflow:auto"><h3 id="modalEditTitle" class="font-bold"></h3><form onsubmit="simpanEdit(event)" class="space-y-3"><input type="hidden" id="edit-type"><input type="hidden" id="edit-id"><div id="editFields" class="space-y-3"></div><button type="submit" class="btn-3d-gold px-4 py-2 rounded-xl text-xs font-bold">Simpan</button> <button type="button" onclick="closeEditModal()" class="btn-3d-wood px-3 py-2 rounded-xl text-xs">Batal</button></form></div></div>
+<div id="modalFoto" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4" style="z-index:48"><div class="card-3d p-4 w-full max-w-md space-y-3" style="max-height:85vh;overflow:auto"><img id="previewFotoImg" alt="Bukti" class="w-full"><button type="button" onclick="closeFotoModal()" class="btn-3d-wood px-3 py-2 rounded-xl text-xs">Tutup</button></div></div>
+<div id="modalUnit" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4" style="z-index:48"><div class="card-3d p-4 w-full max-w-md space-y-3" style="max-height:85vh;overflow:auto"><label>Nomor Garase (pisahkan koma)</label><textarea id="input-all-garase" class="input-vintage w-full px-3 py-2 rounded-xl"></textarea><label>Nomor Ruko</label><textarea id="input-all-ruko" class="input-vintage w-full px-3 py-2 rounded-xl"></textarea><button type="button" onclick="simpanUnit()" class="btn-3d-wood px-3 py-2 rounded-xl text-xs">Simpan</button> <button type="button" onclick="closeUnitModal()" class="btn-3d-wood px-3 py-2 rounded-xl text-xs">Batal</button></div></div>
 <script>
 // ===== SAMBUNGAN KE GOOGLE SPREADSHEET =====
 const API_URL = 'https://script.google.com/macros/s/AKfycbwQQNkFGVHS0mBZtyRExooIsm5HI9fRzfWtaTRvagHZs9V16U-4FPzGNcAYVx0ZvpK7/exec';
@@ -1698,6 +1701,123 @@ ubahPasswordAdmin = async function (e) {
 };
 
 window.addEventListener('load', () => { if (!sandi()) { isAdmin = false; updateAdminUI(); } muatData(); });
+</script>
+<script>
+// ===== PEMBARUAN: filter bulan, jatuh tempo + bukti, laporan bulanan =====
+let bulan = '';
+const bulanIni = () => new Date().toLocaleDateString('en-CA').slice(0, 7);
+const namaBulan = b => b ? new Date(b + '-01T00:00').toLocaleDateString('id-ID', {month: 'long', year: 'numeric'}) : 'Semua Bulan';
+const isi = (b) => db.arusKas.filter(x => !b || String(x.tanggal).startsWith(b)).sort((a, c) => String(a.tanggal).localeCompare(String(c.tanggal)));
+function ringkas(b) {
+    const jumlah = (l, j) => l.filter(x => x.jenis === j).reduce((s, x) => s + Number(x.nominal), 0);
+    const lama = b ? db.arusKas.filter(x => String(x.tanggal) < b) : [];
+    const awal = jumlah(lama, 'Pemasukan') - jumlah(lama, 'Pengeluaran');
+    const masuk = jumlah(isi(b), 'Pemasukan'), keluar = jumlah(isi(b), 'Pengeluaran');
+    return {awal, masuk, keluar, akhir: awal + masuk - keluar};
+}
+const sewaMasuk = b => isi(b).filter(x => x.jenis === 'Pemasukan' && /garas|garaz|ruko|sewa/i.test(x.kategori + ' ' + x.keterangan));
+
+document.getElementById('section-aruskas').insertAdjacentHTML('afterbegin', `
+<div class="card-3d p-4 space-y-2">
+  <label class="text-xs font-bold">Pilih Bulan</label>
+  <div class="flex gap-2"><input type="month" id="filter-bulan" class="input-vintage px-3 py-2 rounded-xl flex-1">
+  <button type="button" id="semua-bulan" class="btn-3d-wood px-3 py-2 rounded-xl text-xs">Semua Bulan</button></div>
+  <p id="ringkas-bulan" class="text-sm font-semibold"></p>
+</div>`);
+const kasAsli = renderArusKas;
+renderArusKas = function () {
+    const semua = db.arusKas, r = ringkas(bulan);
+    db.arusKas = isi(bulan);
+    try { kasAsli(); } finally { db.arusKas = semua; }
+    document.getElementById('ringkas-bulan').textContent = `${namaBulan(bulan)} | Saldo awal ${formatRupiah(r.awal)} | Masuk ${formatRupiah(r.masuk)} | Keluar ${formatRupiah(r.keluar)} | Saldo akhir ${formatRupiah(r.akhir)}`;
+};
+document.getElementById('filter-bulan').onchange = e => { bulan = e.target.value; renderArusKas(); };
+document.getElementById('semua-bulan').onclick = () => { bulan = ''; document.getElementById('filter-bulan').value = ''; renderArusKas(); };
+
+const kolomSewa = (a, p = {}) => `<div><label class="text-xs font-bold">Jatuh Tempo</label><input type="date" id="${a}-tempo" value="${p.jatuhTempo || ''}" class="input-vintage w-full px-3 py-2 rounded-xl"></div>
+<div><label class="text-xs font-bold">Bukti Dukung (opsional, foto/PDF)</label><input type="file" id="${a}-bukti" accept="image/*,application/pdf" class="input-vintage w-full px-3 py-2 rounded-xl text-xs"></div>`;
+const bacaBukti = async id => {
+    const f = document.getElementById(id).files[0];
+    if (f && f.size > 5e6) { showToast('File maksimal 5 MB, bukti tidak disimpan', 'error'); return ''; }
+    return f ? await fileToBase64(f) : '';
+};
+document.querySelector('#formPenyewa button[type=submit]').insertAdjacentHTML('beforebegin', kolomSewa('p'));
+simpanPenyewa = async function (e) {
+    e.preventDefault();
+    if (!requireAdmin()) return;
+    const v = id => document.getElementById(id).value.trim();
+    db.penyewa.push({id: Date.now(), kategori: v('p-kategori'), nomor: v('p-nomor'), nama: v('p-nama'), hp: v('p-hp'), jatuhTempo: v('p-tempo'), bukti: await bacaBukti('p-bukti')});
+    e.target.reset(); renderAll(); saveDB();
+};
+const tempoDari = p => p.jatuhTempo || (db.pembayaran.filter(b => b.penyewaId === p.id).map(b => b.jatuhTempo).sort().pop() || '');
+const penyewaAsli = renderPenyewa;
+renderPenyewa = function () {
+    penyewaAsli();
+    [['Garase', 'tbody-garase'], ['Ruko', 'tbody-ruko']].forEach(([k, id]) => {
+        const baris = document.getElementById(id).rows;
+        db.penyewa.filter(p => p.kategori === k).forEach((p, i) => {
+            if (!baris[i]) return;
+            const link = String(p.bukti || '').startsWith('https://') ? ` · <a href="${p.bukti}" target="_blank" class="underline">Lihat bukti</a>` : '';
+            baris[i].cells[1].insertAdjacentHTML('beforeend', `<div class="text-xs">Jatuh tempo: ${tempoDari(p) || '-'}${link}</div>`);
+        });
+    });
+};
+const editAsli = openEditPenyewa;
+openEditPenyewa = function (id) {
+    editAsli(id);
+    const p = db.penyewa.find(x => x.id === id), el = document.getElementById('ed-p-hp');
+    if (p && el) el.parentElement.insertAdjacentHTML('afterend', kolomSewa('ed-p', {jatuhTempo: tempoDari(p)}));
+};
+const simpanEditAsli = simpanEdit;
+simpanEdit = async function (e) {
+    e.preventDefault();
+    if (document.getElementById('edit-type').value === 'penyewa') {
+        const p = db.penyewa.find(x => x.id === Number(document.getElementById('edit-id').value));
+        if (p) {
+            p.jatuhTempo = document.getElementById('ed-p-tempo').value;
+            p.bukti = await bacaBukti('ed-p-bukti') || p.bukti || '';
+        }
+    }
+    return simpanEditAsli(e);
+};
+const simpanAsli = saveDB;
+saveDB = function () {
+    simpanAsli();
+    antrean = antrean.then(async () => {
+        if (!db.penyewa.some(p => String(p.bukti).startsWith('data:'))) return;
+        const r = await api({action: 'load', pass: sandi()});
+        db.penyewa.forEach(p => { const s = r.db.penyewa.find(y => y.id === p.id); if (s && String(p.bukti).startsWith('data:')) p.bukti = s.bukti || p.bukti; });
+        renderAll();
+    }).catch(() => {});
+};
+
+const pdfAsli = exportPDF;
+exportPDF = function (forOwner = false) {
+    const b = forOwner ? bulanIni() : bulan, r = ringkas(b);
+    const doc = new window.jspdf.jsPDF();
+    doc.setFontSize(14); doc.text('KELOLA KEUANGAN USAHA KELUARGA - By Djiwa', 14, 14);
+    doc.setFontSize(10); doc.text(`Laporan: ${namaBulan(b)}`, 14, 21);
+    doc.text(`Saldo awal ${formatRupiah(r.awal)} | Masuk ${formatRupiah(r.masuk)} | Keluar ${formatRupiah(r.keluar)} | Saldo akhir ${formatRupiah(r.akhir)}`, 14, 28);
+    const gaya = {styles: {fontSize: 8}, headStyles: {fillColor: [62, 39, 35]}};
+    doc.autoTable({...gaya, startY: 33, head: [['Tanggal', 'Jenis', 'Keterangan', 'Nominal']], body: isi(b).map(x => [x.tanggal, x.jenis, x.keterangan, formatRupiah(x.nominal)])});
+    const y = doc.lastAutoTable.finalY + 10, sewa = sewaMasuk(b);
+    doc.text('Lampiran: Pembayaran Garase & Ruko', 14, y);
+    doc.autoTable({...gaya, startY: y + 4, head: [['Tanggal', 'Keterangan', 'Nominal']], body: sewa.length ? sewa.map(x => [x.tanggal, x.keterangan, formatRupiah(x.nominal)]) : [['-', 'Tidak ada pembayaran masuk', '-']]});
+    doc.save(`Laporan_Djiwa_${b || 'semua'}.pdf`);
+};
+kirimLaporanWAOwner = function (index = 0) {
+    if (!requireAdmin()) return;
+    const o = db.owners[index];
+    if (!o || !o.wa) { openSettingsModal(); return showToast('Isi nomor WA Owner dulu', 'error'); }
+    const b = bulanIni(), r = ringkas(b), sewa = sewaMasuk(b);
+    const rinci = sewa.length ? sewa.map(x => `• ${x.tanggal} ${x.keterangan}: ${formatRupiah(x.nominal)}`).join('\n') : 'Tidak ada pembayaran masuk.';
+    const pesan = `Om Swastyastu ${o.nama},\n\n*Laporan ${namaBulan(b)}*\nSaldo awal: ${formatRupiah(r.awal)}\nPemasukan: ${formatRupiah(r.masuk)}\nPengeluaran: ${formatRupiah(r.keluar)}\n*Saldo akhir: ${formatRupiah(r.akhir)}*\n\n*Pembayaran Garase & Ruko*\n${rinci}`;
+    window.open(`https://wa.me/${formatWA(o.wa)}?text=${encodeURIComponent(pesan)}`, '_blank');
+};
+simpanOwnerWA = function () {
+    db.owners = [1, 2, 3].map(i => ({nama: document.getElementById(`input-owner-nama-${i}`).value.trim() || `Owner ${i}`, wa: document.getElementById(`input-owner-wa-${i}`).value.trim()}));
+    saveDB(); closeSettingsModal(); renderAll();
+};
 </script>
 </body>
 </html>
