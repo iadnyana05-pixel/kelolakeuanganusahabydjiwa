@@ -94,3 +94,19 @@ renderBeranda = function () {
     }).join('') : '<p class="col-span-full text-center py-4 text-sm">Tidak ada jatuh tempo dalam 3 hari ke depan.</p>';
 };
 renderAll();
+
+// Setelah menyimpan, tampilkan bulan dari data yang baru diinput
+const simpanBayarAsli = simpanPembayaran;
+simpanPembayaran = async function (e, kategori) {
+    const tgl = document.getElementById(kategori === 'Garase' ? 'bg-tempo' : 'br-tempo').value;
+    const n = db.pembayaran.length;
+    await simpanBayarAsli(e, kategori);
+    if (db.pembayaran.length > n) { periode.bayar = tgl.slice(0, 7); renderPembayaran(); }
+};
+const simpanKasAsli = simpanArusKas;
+simpanArusKas = async function (e) {
+    const tgl = document.getElementById('ak-tanggal').value;
+    const n = db.arusKas.length;
+    await simpanKasAsli(e);
+    if (db.arusKas.length > n) { periode.kas = bulan = tgl.slice(0, 7); renderArusKas(); }
+};
