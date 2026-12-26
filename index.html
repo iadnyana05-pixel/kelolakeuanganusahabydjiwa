@@ -1826,5 +1826,34 @@ simpanOwnerWA = function () {
 };
 </script>
 <script src="pembaruan.js"></script>
+<script>
+// ===== Jatuh tempo penyewa mengikuti input pembayaran =====
+(function () {
+    const bayarAsli = simpanPembayaran;
+    simpanPembayaran = function (e, kategori) {
+        const awalan = kategori === 'Garase' ? 'bg' : 'br';
+        const id = Number(document.getElementById(awalan + '-penyewa').value);
+        const tempo = document.getElementById(awalan + '-tempo').value;
+        const p = db.penyewa.find(x => x.id === id);
+        if (isAdmin && p && tempo) p.jatuhTempo = tempo;
+        return bayarAsli(e, kategori);
+    };
+
+    const editSebelumnya = simpanEdit;
+    simpanEdit = function (e) {
+        if (document.getElementById('edit-type').value === 'pembayaran') {
+            const id = Number(document.getElementById('edit-id').value);
+            const b = db.pembayaran.find(x => x.id === id);
+            // hanya pembayaran terbaru penyewa yang mengubah jatuh tempo
+            if (b && !db.pembayaran.some(x => x.penyewaId === b.penyewaId && x.id > b.id)) {
+                const p = db.penyewa.find(x => x.id === b.penyewaId);
+                const tempo = document.getElementById('ed-b-tempo').value;
+                if (p && tempo) p.jatuhTempo = tempo;
+            }
+        }
+        return editSebelumnya(e);
+    };
+})();
+</script>
 </body>
 </html>
