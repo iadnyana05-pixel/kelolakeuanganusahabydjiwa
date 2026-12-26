@@ -1855,5 +1855,55 @@ simpanOwnerWA = function () {
     };
 })();
 </script>
+<script>
+// ===== Daftar pembayaran per bulan uang diterima =====
+(function () {
+    let bulanBayar = new Date().toLocaleDateString('en-CA').slice(0, 7);
+
+    // Sudah masuk kas: pakai tanggal di Arus Kas. Belum: pakai tanggal input.
+    function tanggalBayar(b) {
+        const kas = b.masukArusKas && db.arusKas.find(k =>
+            k.kategori === `Sewa ${b.kategori} (${b.nomor})` &&
+            k.keterangan === `${b.nama} - ${b.keterangan} (JT: ${b.jatuhTempo})`);
+        return kas ? String(kas.tanggal).slice(0, 10)
+                   : new Date(Number(b.id)).toLocaleDateString('en-CA');
+    }
+
+    document.getElementById('tbody-pembayaran').closest('.overflow-x-auto')
+        .insertAdjacentHTML('beforebegin', `
+        <div class="mb-3 space-y-2">
+          <div class="flex gap-2">
+            <input type="month" id="filter-bayar" value="${bulanBayar}" class="input-vintage px-3 py-2 flex-1">
+            <button type="button" id="semua-bayar" class="btn-3d-wood px-3 py-2 rounded-xl text-xs">Semua Bulan</button>
+          </div>
+          <p id="total-bayar" class="text-sm font-semibold"></p>
+        </div>`);
+
+    const tampilAsli = renderPembayaran;
+    renderPembayaran = function () {
+        const semua = db.pembayaran;
+        // tagihan yang belum masuk kas tetap tampil agar tidak terlupa
+        const daftar = semua.filter(b => !bulanBayar || !b.masukArusKas || tanggalBayar(b).startsWith(bulanBayar));
+        db.pembayaran = daftar;
+        try { tampilAsli(); } finally { db.pembayaran = semua; }
+
+        const baris = document.getElementById('tbody-pembayaran').rows;
+        daftar.slice().reverse().forEach((b, i) => {
+            if (b.masukArusKas && baris[i]) baris[i].cells[2].insertAdjacentHTML('beforeend',
+                `<div class="font-normal">Dibayar: ${tanggalBayar(b)}</div>`);
+        });
+        const total = daftar.filter(b => b.masukArusKas).reduce((s, b) => s + Number(b.nominal), 0);
+        document.getElementById('total-bayar').textContent = `Total pembayaran diterima: ${formatRupiah(total)}`;
+    };
+
+    document.getElementById('filter-bayar').onchange = e => { bulanBayar = e.target.value; renderPembayaran(); };
+    document.getElementById('semua-bayar').onclick = () => {
+        bulanBayar = '';
+        document.getElementById('filter-bayar').value = '';
+        renderPembayaran();
+    };
+    renderPembayaran();
+})();
+</script>
 </body>
 </html>
