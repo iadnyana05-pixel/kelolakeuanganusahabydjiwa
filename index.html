@@ -1966,5 +1966,58 @@ simpanOwnerWA = function () {
     renderPembayaran();
 })();
 </script>
+<script>
+// ===== Bukti dukung: gambar atau PDF =====
+(function () {
+    const bolehPDF = () => ['bg-foto', 'br-foto', 'ak-foto', 'ed-b-foto', 'ed-ak-foto']
+        .forEach(id => document.getElementById(id)?.setAttribute('accept', 'image/*,application/pdf'));
+    bolehPDF();
+
+    const bukaEdit = openEditModal;
+    openEditModal = function (...isian) { bukaEdit(...isian); bolehPDF(); };
+
+    // batas ukuran file 5 MB
+    document.addEventListener('change', e => {
+        const f = e.target.type === 'file' && e.target.files[0];
+        if (f && f.size > 5e6) { e.target.value = ''; showToast('File maksimal 5 MB', 'error'); }
+    });
+
+    const img = document.getElementById('previewFotoImg');
+    img.insertAdjacentHTML('afterend', `
+        <iframe id="previewPDF" class="w-full hidden" style="height:65vh" title="Bukti"></iframe>
+        <a id="bukaBukti" target="_blank" class="block underline text-xs">Buka di tab baru</a>`);
+    const frame = document.getElementById('previewPDF');
+    const tautan = document.getElementById('bukaBukti');
+
+    lihatFoto = async function (src) {
+        let url = src, pakaiFrame = false;
+        const drive = src.includes('google') && src.match(/(?:\/d\/|[?&]id=)([\w-]{20,})/);
+        if (drive) {                       // file di Google Drive (gambar/PDF)
+            url = `https://drive.google.com/file/d/${drive[1]}/preview`;
+            pakaiFrame = true;
+        } else if (src.startsWith('data:application/pdf')) {  // PDF belum tersimpan
+            url = URL.createObjectURL(await (await fetch(src)).blob());
+            pakaiFrame = true;
+        }
+        img.classList.toggle('hidden', pakaiFrame);
+        frame.classList.toggle('hidden', !pakaiFrame);
+        if (pakaiFrame) frame.src = url; else img.src = url;
+        tautan.href = url;
+        document.getElementById('modalFoto').classList.replace('hidden', 'flex');
+    };
+
+    const tutup = closeFotoModal;
+    closeFotoModal = function () { frame.src = 'about:blank'; tutup(); };
+
+    // bukti di Data Penyewa juga dibuka di jendela yang sama
+    document.getElementById('section-penyewa').addEventListener('click', e => {
+        const a = e.target.closest('a');
+        if (a && a.textContent.trim() === 'Lihat bukti') {
+            e.preventDefault();
+            lihatFoto(a.getAttribute('href'));
+        }
+    });
+})();
+</script>
 </body>
 </html>
