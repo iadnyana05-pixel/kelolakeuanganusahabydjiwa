@@ -1905,5 +1905,66 @@ simpanOwnerWA = function () {
     renderPembayaran();
 })();
 </script>
+<script>
+// ===== Pemasukan Garase & Ruko per bulan pembayaran =====
+(function () {
+    const tbody = document.getElementById('tbody-pembayaran');
+    const wadah = tbody.closest('.overflow-x-auto');
+    wadah.insertAdjacentHTML('beforebegin', `
+      <div id="panel-bayar" class="mb-3 space-y-2">
+        <label class="text-xs font-bold">Bulan Pembayaran</label>
+        <input type="month" id="bulan-bayar" class="input-vintage w-full px-3 py-2">
+        <p id="hasil-bayar" class="text-sm font-semibold"></p>
+      </div>`);
+    const panel = document.getElementById('panel-bayar');
+    const pilih = document.getElementById('bulan-bayar');
+    pilih.value = new Date().toLocaleDateString('en-CA').slice(0, 7);
+    pilih.onchange = () => renderPembayaran();
+
+    // Sudah masuk kas: tanggal di Arus Kas. Belum: tanggal diinput.
+    function tanggalBayar(b) {
+        const kas = b.masukArusKas && db.arusKas.find(k =>
+            k.kategori === `Sewa ${b.kategori} (${b.nomor})` &&
+            k.keterangan === `${b.nama} - ${b.keterangan} (JT: ${b.jatuhTempo})`);
+        return kas ? String(kas.tanggal).slice(0, 10)
+                   : new Date(Number(b.id)).toLocaleDateString('en-CA');
+    }
+
+    renderPembayaran = function () {
+        // sembunyikan filter dan kotak total yang lama
+        Array.from(wadah.parentElement.children).forEach((el, i) => {
+            if (i > 0 && el !== panel && el !== wadah) el.style.display = 'none';
+        });
+
+        const daftar = db.pembayaran.filter(b => tanggalBayar(b).startsWith(pilih.value));
+        const jumlah = list => list.reduce((s, b) => s + Number(b.nominal), 0);
+        const belum = jumlah(daftar.filter(b => !b.masukArusKas));
+
+        document.getElementById('hasil-bayar').innerHTML =
+            `Garase: ${formatRupiah(jumlah(daftar.filter(b => b.kategori === 'Garase')))}<br>
+             Ruko: ${formatRupiah(jumlah(daftar.filter(b => b.kategori === 'Ruko')))}<br>
+             <b>Total: ${formatRupiah(jumlah(daftar))}</b>` +
+            (belum ? `<br>Belum masuk Arus Kas: ${formatRupiah(belum)}` : '');
+
+        tbody.innerHTML = daftar.slice().reverse().map(b => `
+          <tr>
+            <td class="px-3 py-3 font-bold">${b.kategori} ${b.nomor}</td>
+            <td class="px-3 py-3">${b.nama}</td>
+            <td class="px-3 py-3 text-xs">${b.jatuhTempo}<br>Dibayar: ${tanggalBayar(b)}</td>
+            <td class="px-3 py-3 font-bold text-bali-emerald">${formatRupiah(b.nominal)}</td>
+            <td class="px-3 py-3">${b.foto ? `<button onclick="lihatFoto('${b.foto}')" class="underline text-xs">Lihat</button>` : '-'}</td>
+            <td class="px-3 py-3">${b.masukArusKas
+                ? '<span class="text-bali-emerald text-xs font-bold">Masuk Arus Kas</span>'
+                : `<button onclick="masukkanKeArusKas(${b.id})" class="btn-3d-emerald px-3 py-1.5 rounded-lg text-xs font-bold">Masukkan ke Arus Kas</button>`}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap">
+              <button onclick="openEditPembayaran(${b.id})" class="text-bali-goldDark mr-3" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="hapusPembayaran(${b.id})" class="text-bali-terracotta" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>
+            </td>
+          </tr>`).join('')
+          || '<tr><td colspan="7" class="text-center py-6 text-xs">Belum ada pembayaran di bulan ini.</td></tr>';
+    };
+    renderPembayaran();
+})();
+</script>
 </body>
 </html>
